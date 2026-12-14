@@ -1,53 +1,105 @@
-<div align="center">
+# TRAILSYNC
+**Run every expedition from one control room.**
 
-# 🏔️ TrailSync
-### Adventure Expedition & Trekking Operations Platform
-
-[![Python](https://shields.io)](https://python.org)
-[![Flask](https://shields.io)](https://palletsprojects.com)
-[![SQLite](https://shields.io)](https://sqlite.org)
-[![Bootstrap](https://shields.io)](https://getbootstrap.com)
-
-*A full-stack expedition management platform engineered to streamline administrative operations, empower field guides, and simplify adventure bookings with real-time capacity tracking.*
-
-[Explore Features](#-core-capabilities) • [Architecture](#-system-architecture) • [API Reference](#-api--route-reference) • [Quick Start](#-quick-start)
-
-</div>
+A full-stack trekking and expedition management platform that centralizes route operations, empowers field staff with live rosters, and gives trekkers real-time slot booking.
 
 ---
 
-## 📖 Overview
+### THE PROBLEM
 
-**TrailSync** bridges the operational gap between adventure tourism organizers, on-ground trek leaders, and outdoor enthusiasts. Built on a modular Flask blueprint architecture, the platform replaces fragmented manual tracking with a centralized system featuring Role-Based Access Control (RBAC), real-time slot validation, and interactive analytical dashboards.
+Managing trekking operations usually means jumping between disconnected tools.
 
----
+One spreadsheet for trek schedules.
 
-## ✨ Core Capabilities
+Another for participant registrations.
 
-### 🛡️ Role-Based Access Control (RBAC)
-Tailored workspaces with strict route-level permission enforcement across three distinct user tiers:
+Another for assigning field guides.
 
-| Portal | Key Responsibilities & Features |
-| :--- | :--- |
-| **👑 Admin Portal** | • **Analytics Dashboard:** Real-time system metrics and interactive visualizations via Chart.js.<br>• **Expedition Lifecycle:** Create, modify, assign guides, and archive trekking routes.<br>• **User Governance:** Search, audit, activate, or blacklist trekkers and staff accounts.<br>• **Global Oversight:** Centralized booking ledger with contextual filtering across all modules. |
-| **🧭 Staff Portal** | • **Assigned Roster:** Dedicated view of upcoming and active expeditions assigned to the guide.<br>• **Capacity & Status Control:** Monitor live participant headcounts and update trek states (`Open`, `Completed`).<br>• **Participant Management:** Access verified trekker rosters for on-ground coordination. |
-| **🎒 Trekker Portal** | • **Expedition Discovery:** Filter available treks by geographic location and difficulty tier.<br>• **Instant Booking Engine:** One-click reservation flow backed by real-time slot availability checks.<br>• **Trip Ledger:** Manage active reservations, process cancellations, and maintain an expedition history. |
+Another for tracking remaining slot capacity.
 
----
+And somewhere in the middle, organizers are trying to figure out:
 
-## 🛠️ Technology Stack
+*"Are we overbooked on Saturday's ridge trek, and who is leading it?"*
 
-* **Backend Core:** Python, Flask (Modular Blueprints), Flask-SQLAlchemy ORM
-* **Security & Auth:** Werkzeug Password Hashing, Session-based RBAC Decorators
-* **Frontend & UI:** HTML5, CSS3, Vanilla JavaScript, Jinja2 Templating, Bootstrap 5
-* **Data Visualization:** Chart.js
-* **Database:** SQLite
+TrailSync brings those pieces into one workflow.
 
 ---
 
-## 🏗️ System Architecture
+### THE IDEA
 
-### Entity Relationship Diagram
+**Admin Setup → Guide Assignment → Trekker Discovery → Real-Time Booking → Expedition Execution**
+
+TrailSync connects administrators, field guides, and trekkers in a single role-aware system.
+
+It doesn't just list static itineraries.
+
+It manages the live relationship between available slot capacity, assigned staff, and active participant rosters.
+
+From there, it lets every role focus on what matters:
+* Administrators control routes, staff permissions, and system-wide analytics.
+* Field staff track live headcounts and update expedition statuses on the ground.
+* Trekkers filter routes, validate slot availability in real time, and book in one click.
+
+---
+
+### WHAT TRAILSYNC CAN DO
+
+#### 01 — ADMINISTRATIVE CONTROL ROOM
+Manage the entire expedition lifecycle from a centralized dashboard.
+
+It can:
+* Track system-wide bookings and metrics via interactive Chart.js visualizations
+* Create, modify, and delete trekking expeditions
+* Assign specific staff members to guide scheduled routes
+* Audit, activate, or blacklist user and staff accounts
+
+#### 02 — FIELD GUIDE OPERATIONS
+Give trek leaders a dedicated workspace for their assigned expeditions.
+
+Staff members get real-time visibility into the groups they lead.
+
+They can:
+* View assigned upcoming and active treks
+* Monitor live slot utilization and participant headcounts
+* Update expedition states (`Open`, `Completed`)
+* Access verified participant rosters for on-ground coordination
+
+#### 03 — REAL-TIME TREKKER BOOKING
+Eliminate double-bookings and manual capacity checks.
+
+Trekkers browse open expeditions and reserve spots against live database availability.
+
+The workflow:
+
+```text
+   TREKKER DISCOVERY
+           │
+           ▼
+┌─────────────────────┐
+│  FILTER EXPEDITIONS │  (Location & Difficulty)
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   SLOT VALIDATION   │  (Real-Time Capacity Check)
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│  INSTANT BOOKING    │  (Confirmed Reservation)
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   TRIP LEDGER       │  (Manage Active / History)
+└─────────────────────┘
+```
+
+---
+
+### SYSTEM ARCHITECTURE
+
+#### Database Schema
 
 ```text
 ┌─────────────────────────┐
@@ -76,115 +128,100 @@ Tailored workspaces with strict route-level permission enforcement across three 
                                     └─────────────────────────┘
 ```
 
-### Directory Structure
+#### Project Structure
 
 ```text
 TrailSync/
-├── app.py                  # Application factory & entry point
-├── models.py               # SQLAlchemy database schemas & relationships
-├── requirements.txt        # Python dependencies
-├── seed.py                 # Synthetic dataset generator for testing
+├── app.py                  # Application entry point
+├── models.py               # SQLAlchemy models & relationships
+├── config.py               # Environment & app configuration
+├── helpers.py              # Utility & validation functions
+├── seed.py                 # Synthetic demo data generator
 ├── routes/                 # Modular Flask Blueprints
-│   ├── __init__.py
 │   ├── auth.py             # Authentication & session lifecycle
-│   ├── admin.py            # Administrative controls & analytics
-│   ├── staff.py            # Guide roster & trek execution
-│   ├── user.py             # Trekker discovery & booking engine
+│   ├── admin.py            # Admin operations & analytics
+│   ├── staff.py            # Guide dashboard & roster management
+│   ├── user.py             # Trek discovery & booking engine
 │   └── api.py              # RESTful JSON endpoints
-├── templates/              # Jinja2 views organized by role
-│   ├── base.html
-│   ├── landing.html
-│   ├── auth/
-│   ├── admin/
-│   ├── staff/
-│   └── user/
-└── static/                 # Custom CSS stylesheets & assets
+├── templates/              # Jinja2 HTML views organized by role
+└── static/                 # Custom stylesheets & frontend assets
 ```
 
 ---
 
-## 📡 API & Route Reference
+### TECHNOLOGY STACK
 
-<details>
-<summary><b>Click to expand complete Web & REST API endpoints</b></summary>
+* **Backend:** Python, Flask (Blueprints), Flask-SQLAlchemy, Werkzeug
+* **Frontend:** HTML5, CSS3, Vanilla JavaScript, Jinja2, Bootstrap 5
+* **Visualization:** Chart.js
+* **Database:** SQLite
 
-### Web Application Routes
+---
+
+### ROUTE & API REFERENCE
+
+#### Web Routes
 
 | Module | Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| **Auth** | `GET, POST` | `/login` | Public | Authenticate user and initialize session |
+| **Auth** | `GET, POST` | `/login` | Public | Authenticate user and start session |
 | **Auth** | `GET, POST` | `/register` | Public | Register a new trekker account |
-| **Auth** | `GET` | `/logout` | Authenticated | Clear session and redirect |
-| **Admin** | `GET` | `/admin/` | Admin | System metrics and Chart.js visualizations |
-| **Admin** | `GET, POST` | `/admin/treks/add` | Admin | Publish a new trekking expedition |
-| **Admin** | `GET, POST` | `/admin/treks/<id>/edit` | Admin | Update existing trek parameters or staff |
+| **Auth** | `GET` | `/logout` | Authenticated | Terminate active session |
+| **Admin** | `GET` | `/admin/` | Admin | System statistics and Chart.js visualizations |
+| **Admin** | `GET, POST` | `/admin/treks/add` | Admin | Create a new trekking expedition |
+| **Admin** | `GET, POST` | `/admin/treks/<id>/edit` | Admin | Edit trek details or assigned guide |
 | **Admin** | `POST` | `/admin/treks/<id>/delete` | Admin | Remove a trek record |
-| **Admin** | `GET, POST` | `/admin/staff/add` | Admin | Provision a new staff/guide account |
-| **Admin** | `POST` | `/admin/users/<id>/toggle` | Admin | Toggle account status (`Active` / `Blacklisted`) |
-| **Admin** | `GET` | `/admin/bookings` | Admin | Audit all system-wide reservations |
+| **Admin** | `GET, POST` | `/admin/staff/add` | Admin | Provision a new staff account |
+| **Admin** | `POST` | `/admin/users/<id>/toggle` | Admin | Activate or blacklist a user account |
+| **Admin** | `GET` | `/admin/bookings` | Admin | View all reservations across treks |
 | **Staff** | `GET` | `/staff/` | Staff | View assigned expeditions |
-| **Staff** | `GET, POST` | `/staff/trek/<id>` | Staff | Manage participant roster & update trek status |
-| **User** | `GET` | `/user/dashboard` | User | Active reservations and account summary |
-| **User** | `GET` | `/user/treks` | User | Search and filter open expeditions |
-| **User** | `GET` | `/user/treks/<id>` | User | View itinerary, guide, and slot availability |
-| **User** | `POST` | `/user/treks/<id>/book` | User | Execute real-time slot reservation |
-| **User** | `GET` | `/user/history` | User | Archive of completed expeditions |
+| **Staff** | `GET, POST` | `/staff/trek/<id>` | Staff | Manage participant roster and trek status |
+| **User** | `GET` | `/user/dashboard` | User | Active bookings and account overview |
+| **User** | `GET` | `/user/treks` | User | Search and filter available treks |
+| **User** | `GET` | `/user/treks/<id>` | User | View trek details and slot availability |
+| **User** | `POST` | `/user/treks/<id>/book` | User | Book a slot with real-time validation |
+| **User** | `GET` | `/user/history` | User | View completed expeditions |
 
-### RESTful JSON Endpoints
+#### REST API Endpoints
 
-| Method | Endpoint | Access | Payload Returned |
+| Method | Endpoint | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/treks` | Public | List of all currently open expeditions |
-| `GET` | `/api/treks/<id>` | Public | Detailed metadata for a specific trek |
-| `GET` | `/api/users/<id>` | Public | Public profile details for a user |
-| `GET` | `/api/bookings/<id>` | Public | Reservation status and metadata |
-
-</details>
+| `GET` | `/api/treks` | Public | Retrieve all currently open treks |
+| `GET` | `/api/treks/<id>` | Public | Retrieve metadata for a specific trek |
+| `GET` | `/api/users/<id>` | Public | Retrieve public user details |
+| `GET` | `/api/bookings/<id>` | Public | Retrieve booking status and details |
 
 ---
 
-## 🚀 Quick Start
+### QUICK START
 
-### 1. Clone the Repository
 ```bash
+# 1. Clone the repository
 git clone https://github.com
 cd TrailSync
-```
 
-### 2. Set Up Virtual Environment
-```bash
+# 2. Create and activate a virtual environment
 python -m venv venv
+venv\Scripts\activate        # Windows
+source venv/bin/activate     # macOS / Linux
 
-# Windows
-venv\Scripts\activate
-
-# macOS / Linux
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
+# 3. Install dependencies
 pip install -r requirements.txt
-```
 
-### 4. Seed Demo Data *(Optional)*
-Populate the SQLite database with sample treks, staff guides, and booking records:
-```bash
+# 4. Seed demo data (Optional)
 python seed.py
-```
-> **Note:** `seed.py` is intended strictly for local development and evaluation environments.
 
-### 5. Launch the Server
-```bash
+# 5. Start the application
 python app.py
 ```
-Navigate to **`http://127.0.0.1:5000`** in your browser.
+
+Open `http://127.0.0.1:5000` in your browser.
 
 ---
 
-## 🔑 Sandbox Credentials
+### DEMO CREDENTIALS
 
-If you ran `seed.py`, use the following credentials to test each role perspective:
+If you populated the database using `seed.py`, use these credentials to explore each role:
 
 | Role | Username | Password |
 | :--- | :--- | :--- |
@@ -192,12 +229,8 @@ If you ran `seed.py`, use the following credentials to test each role perspectiv
 | **Staff** | `staff_alex_1` *(varies)* | `password123` |
 | **Trekker** | `trekker_alex_1` *(varies)* | `password123` |
 
-> *Tip: Because `seed.py` generates randomized first names, check the Admin User Management panel if `staff_alex_1` or `trekker_alex_1` differs in your local instance.*
+> *Note: `seed.py` generates randomized first names for staff and trekker accounts. Check the Admin panel if the generated usernames differ in your local database.*
 
 ---
 
-<div align="center">
-
-Engineered by **[Ankush Gupta](https://github.com/ankvsh)**
-
-</div>
+Built by [Ankush Gupta](https://github.com/ankvsh)
